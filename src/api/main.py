@@ -14,6 +14,7 @@ from src.api.schemas import (
     RecommendationResponse
 )
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 import os
 
 logger = logging.getLogger(__name__)
@@ -46,7 +47,11 @@ recommendation_service = None
 def startup_event():
     global repository, recommendation_service
     logger.info("Initializing application dependencies...")
-    repository = RestaurantRepository()
+    try:
+        repository = RestaurantRepository()
+    except Exception as e:
+        logger.error(f"Failed to initialize RestaurantRepository: {e}")
+        repository = None
     
     settings = get_settings()
     llm_client = None
@@ -59,8 +64,16 @@ def startup_event():
     else:
         logger.warning("No GROQ_API_KEY found, running in degraded mode (no AI).")
 
-    recommendation_service = RecommendationService(repository, llm_client)
+    if repository:
+        recommendation_service = RecommendationService(repository, llm_client)
     logger.info("Application startup complete.")
+
+@app.get("/")
+def serve_root():
+    index_path = os.path.join(frontend_dir, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    return {"status": "ok", "message": "Zomato AI Recommendation API"}
 
 @app.get("/health", response_model=HealthResponse)
 def health_check():
