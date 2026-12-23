@@ -10,7 +10,8 @@ from src.models.restaurant import Restaurant
 
 logger = logging.getLogger(__name__)
 
-CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'data', 'restaurants.parquet')
+_BASE_DIR = "/tmp" if os.environ.get("VERCEL") else os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+CACHE_PATH = os.path.join(_BASE_DIR, 'data', 'restaurants.parquet')
 
 TEXT_COLUMNS_TO_CLEAN = ['name', 'location', 'cuisines', 'address']
 DEDUPE_KEY = ['name', 'location', 'address']
