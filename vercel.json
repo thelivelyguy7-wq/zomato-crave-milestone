@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/health", "destination": "/src/api/main.py" },
+    { "source": "/locations", "destination": "/src/api/main.py" },
+    { "source": "/cuisines", "destination": "/src/api/main.py" },
+    { "source": "/recommendations", "destination": "/src/api/main.py" },
+    { "source": "/docs", "destination": "/src/api/main.py" },
+    { "source": "/openapi.json", "destination": "/src/api/main.py" },
+    { "source": "/", "destination": "/frontend/index.html" }
+  ]
+}
